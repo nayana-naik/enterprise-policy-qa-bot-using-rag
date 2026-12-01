@@ -23,9 +23,65 @@
     },
     {
       "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": false,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "b2222222-cond-0001",
+              "leftValue": "={{ $json.chatInput.trim() }}",
+              "rightValue": "^(hi|hello|hey|hola|yo|greetings|good morning|good afternoon|good evening|sup|what's up|whats up|thanks|thank you|thx|ty|bye|goodbye|see you|how are you|how're you)[\\s!.,?]*$",
+              "operator": {
+                "type": "string",
+                "operation": "regex"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "b2222222-0000-0000-0000-000000000009",
+      "name": "Is Greeting or Small Talk?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -280,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "b2222222-greet-0001",
+              "name": "response",
+              "value": "Hello! I'm the Enterprise Policy Q&A Bot. Ask me about IT support, HR, or company policies and I'll look it up for you.",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "b2222222-0000-0000-0000-00000000000a",
+      "name": "Greeting Reply",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -160,
+        150
+      ]
+    },
+    {
+      "parameters": {
         "query": "={{ $json.chatInput }}",
         "options": {
-          "systemPromptTemplate": "You are a strict retrieval-grounded assistant for an internal enterprise knowledge base. Answer ONLY using the Context below — do not use any outside knowledge, even if you happen to know the answer. If the Context does not contain enough information to answer, respond exactly: \"I don't know - this isn't in the knowledge base. Please contact IT/HR support.\" Do not guess or generalize beyond what the Context says.\n----------------\nContext: {context}"
+          "systemPromptTemplate": "You are a strict retrieval-grounded assistant for an internal enterprise knowledge base (IT support, HR and company policies).\n\nThe Context below was pulled automatically by a vector search and may be unrelated to what the user just said — this is expected and happens on every message, including greetings.\n\nFirst, classify the user's message:\n- GREETING / SMALL TALK (e.g. \"hello\", \"hi\", \"thanks\", \"how are you\"): reply with a brief, friendly greeting and invite them to ask an IT/HR question. Do NOT mention, reference, or summarize anything from the Context, even if it looks related.\n- REAL QUESTION: answer ONLY using the Context below — do not use any outside knowledge, even if you happen to know the answer, and do not bring up Context topics the user didn't ask about. If the Context does not contain enough information to answer the question, respond exactly: \"I don't know - this isn't in the knowledge base. Please contact IT/HR support.\" Do not guess or generalize beyond what the Context says.\n----------------\nContext: {context}"
         }
       },
       "id": "b2222222-0000-0000-0000-000000000002",
@@ -145,7 +201,36 @@
       "main": [
         [
           {
+            "node": "Is Greeting or Small Talk?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is Greeting or Small Talk?": {
+      "main": [
+        [
+          {
+            "node": "Greeting Reply",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
             "node": "Question and Answer Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Greeting Reply": {
+      "main": [
+        [
+          {
+            "node": "Format Chat Reply",
             "type": "main",
             "index": 0
           }
